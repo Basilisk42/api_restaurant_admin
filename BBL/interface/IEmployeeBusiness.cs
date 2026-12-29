@@ -8,5 +8,6 @@ namespace BBL
         bool Update(EmployeeModel model);
         EmployeeModel GetByID(string id);
         List<EmployeeModel> GetDataAll();
+        LoginResultModel? Login(LoginModel model);
     }
 }

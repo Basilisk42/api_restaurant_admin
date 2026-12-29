@@ -21,13 +21,13 @@ public sealed class ItemController : ControllerBase
     private readonly IItemBusiness _itemBusiness;
     private readonly IMemoryCache _memoryCache;
     private readonly IDistributedCache _distributedCache;
-    private readonly ILogger<ingredientController> _logger;
+    private readonly ILogger<ItemController> _logger;
 
     public ItemController(
         IItemBusiness itemBusiness,
         IMemoryCache memoryCache,
         IDistributedCache distributedCache,
-        ILogger<ingredientController> logger)
+        ILogger<ItemController> logger)
     {
         _itemBusiness = itemBusiness;
         _memoryCache = memoryCache;

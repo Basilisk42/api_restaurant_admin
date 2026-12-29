@@ -15,6 +15,22 @@ namespace BBL
         {
             return _res.Update(model);
         }
+        public LoginResultModel? Login(LoginModel model)
+        {
+            var employee = _res.GetByUsername(model.eusername);
+            if (employee == null || employee.employeepos == "out"
+                || employee.epassword != model.epassword)
+            {
+                return null;
+            }
+            return new LoginResultModel
+            {
+                employeeid = employee.employeeid,
+                employeename = employee.employeename,
+                employeepos = employee.employeepos,
+                eusername = employee.eusername
+            };
+        }
         public List<EmployeeModel> GetDataAll()
         {
             return _res.GetDataAll();

@@ -5,6 +5,7 @@ using Asp.Versioning;
 using Model;
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
+using System.Data.SqlClient;
 
 namespace api_restaurant_admin.Controllers;
 [ApiController]
@@ -57,17 +58,36 @@ public sealed class EmployeeController : ControllerBase
     }
 
     [HttpPost("update-employee")]
-    public ActionResult<EmployeeModel> UpdateEmployee([FromBody] EmployeeModel model)
+    public async Task<ActionResult<EmployeeModel>> UpdateEmployee(
+        [FromBody] EmployeeModel model,
+        CancellationToken cancellationToken)
     {
         if (model.employeeid == Guid.Empty)
         {
-            throw new ArgumentException("Mã nhân viên không được để trống.", nameof(model.employeeid));
+            return BadRequest("Mã nhân viên không được để trống.");
         }
-        CheckPosition(model.employeepos);
-
-        // Để trống mật khẩu thì giữ nguyên mật khẩu cũ
-        _employeeBusiness.Update(model);
+        if (model.epassword?.Length > 15)
+        {
+            return BadRequest("Mật khẩu tối đa 15 ký tự.");
+        }
+        if (!Positions.Contains(model.employeepos))
+        {
+            return BadRequest($"Vị trí phải là một trong: {string.Join(", ", Positions)}.");
+        }
+        try
+        {
+            _employeeBusiness.Update(model);
+        }
+        catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+        {
+            return Conflict("Tên đăng nhập đã tồn tại.");
+        }
+        catch (SqlException ex) when (ex.Number == 50001)
+        {
+            return NotFound(ex.Message);
+        }
         _memoryCache.Remove(AllItemsCacheKey);
+        await _distributedCache.RemoveAsync($"item_{model.employeeid}", cancellationToken);
 
         _logger.LogInformation(
             "Đã cập nhật nhân viên {employeeid} - {employeename}, vị trí: {employeepos}",
@@ -131,6 +151,7 @@ public sealed class EmployeeController : ControllerBase
 
         return Ok(item);
     }
+
     private static void CheckPosition(string employeepos)
     {
         if (!Positions.Contains(employeepos))

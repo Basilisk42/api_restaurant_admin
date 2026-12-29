@@ -8,5 +8,6 @@ namespace DAL
         bool Update(EmployeeModel model);
         List<EmployeeModel> GetDataAll();
         EmployeeModel GetById(string id);
+        EmployeeLoginModel? GetByUsername(string eusername);
     }
 }

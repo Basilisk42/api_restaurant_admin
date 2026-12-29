@@ -20,13 +20,13 @@ public sealed class TableController : ControllerBase
     private readonly ITableBusiness _tableBusiness;
     private readonly IMemoryCache _memoryCache;
     private readonly IDistributedCache _distributedCache;
-    private readonly ILogger<ingredientController> _logger;
+    private readonly ILogger<TableController> _logger;
 
     public TableController(
         ITableBusiness tableBusiness,
         IMemoryCache memoryCache,
         IDistributedCache distributedCache,
-        ILogger<ingredientController> logger)
+        ILogger<TableController> logger)
     {
         _tableBusiness = tableBusiness;
         _memoryCache = memoryCache;

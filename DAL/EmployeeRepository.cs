@@ -25,6 +25,9 @@ namespace DAL
             }, CommandType.StoredProcedure);
             return true;
         }
+        public EmployeeLoginModel? GetByUsername(string eusername) =>
+            _dbHelper.QueryFirstOrDefault<EmployeeLoginModel>("sp_sltemployeelogin",
+                new { eusername }, CommandType.StoredProcedure);
         public List<EmployeeModel> GetDataAll() =>
             _dbHelper.Query<EmployeeModel>("sp_sltemployee",
                 commandType: CommandType.StoredProcedure).ToList();
